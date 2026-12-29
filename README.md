@@ -53,6 +53,8 @@ Then add it to your layout: put this block in the `bottom-bar` row of your layou
 { "id": "broom", "type": "block", "content": { "mod": "broom" }, "size": { "px": 140 } }
 ```
 
+On Baodr the folder is `~/.config/baodr`, not `~/.config/herdr-app`.
+
 The button appears after the first clear.
 
 ## Good to know

@@ -53,6 +53,8 @@ cp -R claude-auto-clear/broom ~/.config/herdr-app/mods/
 { "id": "broom", "type": "block", "content": { "mod": "broom" }, "size": { "px": 140 } }
 ```
 
+用 Baodr 的話，資料夾是 `~/.config/baodr`，不是 `~/.config/herdr-app`。
+
 第一次清理之後按鈕才會出現。
 
 ## 使用前先知道
