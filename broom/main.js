@@ -45,7 +45,7 @@ export default class Broom extends View {
     if (!this.data?.clears) return div();  // nothing saved yet: no button
     const t = theme();
     return h_flex().size_full().items_center().bg(t.chrome).border_t(1).border_color(t.border)
-      .child(h_flex().id("open").w(108).justify_center().gap(4).items_center().rounded(4).border(1).border_color(t.border).text_size(12).text_color(t.muted)
+      .child(h_flex().id("open").w(116).justify_center().gap(4).items_center().rounded(4).border(1).border_color(t.border).text_size(13).text_color(t.muted)
         .on_click(() => openOverlay({ mod: "broom", props: { popup: true, data: this.data, terminal: focused()?.terminal }, kind: "popup", width: 340, height: 600 }))
         .child(logo(14)).child(isZh() ? "看總共省多少" : "Total saved"));
   }
