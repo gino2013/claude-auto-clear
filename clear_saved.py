@@ -140,7 +140,7 @@ def test():
                     h.write(json.dumps(e, separators=(",", ":")) + "\n")
             return f"{d}/{name}.jsonl"
         old, new = w("old", ["a"]), w("new", ["a", "a", "b", "c", "d"])
-        near = lambda a, b: all(abs(x - y) < 1e-6 for x, y in zip(a, b, strict=True))
+        near = lambda a, b: len(a) == len(b) and all(abs(x - y) < 1e-6 for x, y in zip(a, b))
         assert near(scan(new), (100000, 9000, 2, 200000, .8, 4e-7))  # one reply counts once, nothing after a compaction
         t = start(new)
         assert near(total([(t - 3, "t1", old)], scan)["t1"], [1, 24000, 2, 200000, .8, .0048])
