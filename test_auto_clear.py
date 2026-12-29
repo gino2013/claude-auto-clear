@@ -27,7 +27,15 @@ exit 0
             time.sleep(.1)
         raise AssertionError("never finished")
 
+    saved, record = claude / "clear_saved.py", claude / "clear-saved"
+
+    def page():
+        r = run("page", script=saved); assert r.returncode == 0, r.stderr
+        return json.loads((record / "data.json").read_text())
+
     r = run(script=HERE / "auto-clear.py"); assert r.returncode == 0, r.stderr
+    assert page()["clears"] == 0 and (record / "index.html").exists()  # nothing cleared yet
+    (record / "log.tsv").write_text(""); assert page()["clears"] == 0
     chat = home / "chat.jsonl"; info = json.dumps({"transcript_path": str(chat)})
     line = json.dumps({"type": "system", "subtype": "compact_boundary"}, separators=(",", ":")) + "\n"
     chat.write_text(line); assert run("compacted", feed=info).stdout == ""
@@ -49,7 +57,19 @@ exit 0
     assert [c for c in (home / "calls").read_text().splitlines() if c.startswith("send")] == ["send t9 /clear none", "send t9 /c none"]
     assert "task A, next: test" in run("load").stdout
 
+    said = json.dumps({"type": "user", "message": {"content": "hello"}})
+    chat.write_text(line * 2 + said)
+    assert run("cleared", feed=info).returncode == 0
+    assert (record / "log.tsv").read_text().split("\t")[1:] == ["t9", f"{chat}\n"] and page()["clears"] == 1
+
     assert run("night", "on").returncode == 0 and "systemMessage" not in json.loads(run("compacted", feed=info).stdout)
     r = run("--off", script=HERE / "auto-clear.py"); assert r.returncode == 0, r.stderr
     assert json.loads((claude / "settings.json").read_text()) == mine and not data.exists() and not list((claude / "commands").glob("*"))
+    assert not saved.exists() and (record / "log.tsv").exists() and str(record) in r.stdout
+
+    # a clear_saved.py and a record that were there before are not overwritten or removed
+    saved.write_text("# mine\n")
+    for args in ((), (), ("--off",)):
+        r = run(*args, script=HERE / "auto-clear.py"); assert r.returncode == 0, r.stderr
+    assert saved.read_text() == "# mine\n" and (record / "log.tsv").read_text()
 print("OK")

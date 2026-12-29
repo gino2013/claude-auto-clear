@@ -21,7 +21,7 @@ python3 claude-auto-clear/auto-clear.py
 
 之後新開的對話就會生效。第一次使用時，Claude Code 可能會問能不能執行 `auto` 指令，要允許才能自動清理。
 
-全部還原：`python3 claude-auto-clear/auto-clear.py --off`
+還原：`python3 claude-auto-clear/auto-clear.py --off`（`~/.claude/clear-saved` 的節省紀錄會留著）
 
 ## 運作方式
 
@@ -37,12 +37,30 @@ python3 claude-auto-clear/auto-clear.py
 | `/c` | 接著做這個終端機原本的事。自己手動清理後也能用。 |
 | `/night` | 你要去睡了：Claude 自己做下去，刪除、花錢、公開這類事留到早上。12 小時後或打 `/night off` 結束。 |
 
+## 掃把：清理總共省了多少
+
+每次清理都會記一筆。`clear_saved.py`（裝在 `~/.claude`）拿清完後的對話，和「改用壓縮會多帶多少」相比。這是**估計值**，不是帳單，也不是額度讀數。你本來就有 `~/.claude/clear_saved.py` 的話，不會動它。
+
+想在 Herdr 底部列放一顆看數字的按鈕，先複製 mod：
+
+```sh
+cp -R claude-auto-clear/broom ~/.config/herdr-app/mods/
+```
+
+再加進版面：把下面這段放進 `~/.config/herdr-app/layouts/` 裡你的版面檔的 `bottom-bar` 那一列：
+
+```json
+{ "id": "broom", "type": "block", "content": { "mod": "broom" }, "size": { "px": 140 } }
+```
+
+第一次清理之後按鈕才會出現。
+
 ## 使用前先知道
 
 - **快要清理時，輸入框不要留著打到一半的字**，否則 `/clear` 會接在後面。
 - 舊對話不會被刪除，用 `claude --resume` 還找得到。
 - 會在每個 `~/.claude*` 帳號資料夾加上兩個掛鉤、一個狀態列和兩個指令。你原本的狀態列會保留在紅字下面；改之前會先把 `settings.json` 備份成 `settings.json.before-auto-clear`，你已經有的同名指令不會被動到。
-- 存下的內容只在你的電腦裡（`~/.claude/auto-clear`），不會傳到任何地方。
+- 存下的內容只在你的電腦裡（`~/.claude/auto-clear`，節省紀錄在 `~/.claude/clear-saved`），不會傳到任何地方。
 - 已經在用 [herdr-quota-bar](https://github.com/gino2013/herdr-quota-bar) 的 `clear-reminder`？請先關掉它，這個可以取代它。
 - 想早一點或晚一點清理，改 `auto-clear.py` 開頭的 `LIMIT`，再執行一次。
 

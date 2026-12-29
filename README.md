@@ -21,7 +21,7 @@ python3 claude-auto-clear/auto-clear.py
 
 Chats you open from then on use it. The first time, Claude Code may ask whether the `auto` command may run; allow it, or it cannot clear by itself.
 
-To undo everything: `python3 claude-auto-clear/auto-clear.py --off`
+To undo it: `python3 claude-auto-clear/auto-clear.py --off` (the savings record in `~/.claude/clear-saved` stays)
 
 ## What happens
 
@@ -37,12 +37,30 @@ It does not clear when the work is finished, when Claude is waiting for your ans
 | `/c` | Go on with what this terminal was doing. Also works after you clear by hand. |
 | `/night` | You are going to sleep: Claude carries on without you, and leaves deleting, spending and publishing for the morning. Ends after 12 hours or with `/night off`. |
 
+## The broom: how much clearing saved
+
+Every clear is counted. `clear_saved.py` (installed in `~/.claude`) compares the chat that followed with what compacting instead would have carried. It is an **estimate**, not a bill or a quota reading. If you already have a `~/.claude/clear_saved.py`, it is left alone.
+
+For a button on the Herdr bottom bar that shows the numbers, copy the mod:
+
+```sh
+cp -R claude-auto-clear/broom ~/.config/herdr-app/mods/
+```
+
+Then add it to your layout: put this block in the `bottom-bar` row of your layout file in `~/.config/herdr-app/layouts/`:
+
+```json
+{ "id": "broom", "type": "block", "content": { "mod": "broom" }, "size": { "px": 140 } }
+```
+
+The button appears after the first clear.
+
 ## Good to know
 
 - **Do not leave half a message in the input box** when it is about to clear: `/clear` would be typed after it.
 - The old chat is not deleted. `claude --resume` still finds it.
 - It adds two hooks, a status line and two commands to every `~/.claude*` account folder. Your own status line stays, below the red line. Each `settings.json` is copied to `settings.json.before-auto-clear` first, and commands you already have are left alone.
-- Notes stay on your computer, in `~/.claude/auto-clear`. Nothing is sent anywhere.
+- Notes stay on your computer, in `~/.claude/auto-clear`, and the savings record in `~/.claude/clear-saved`. Nothing is sent anywhere.
 - Already using `clear-reminder` from [herdr-quota-bar](https://github.com/gino2013/herdr-quota-bar)? Turn it off first; this replaces it.
 - To clear earlier or later, change `LIMIT` at the top of `auto-clear.py` and run it again.
 

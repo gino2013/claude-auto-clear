@@ -2,7 +2,7 @@
 """Claude Code clears its own long chats and carries on where it was.
 
 python3 auto-clear.py         turn on for every Claude account folder (~/.claude, ~/.claude2, ...)
-python3 auto-clear.py --off   put everything back
+python3 auto-clear.py --off   put everything back (the savings record stays)
 
 After the 2nd compaction of a chat, Claude finishes its step, saves where it is and ends its turn. Then /clear and /c are
 typed into its terminal (this part needs Herdr's `hc` command). Anywhere else a red line asks you to type them.
@@ -13,6 +13,7 @@ from pathlib import Path
 HOME = Path.home() / ".claude"
 DATA = HOME / "auto-clear"          # the counts, the notes to resume from, and what to put back
 SELF = DATA / "auto-clear.py"
+SAVED = HOME / "clear_saved.py"         # counts the tokens saved; the broom button runs it
 LIMIT, NIGHT = 2, 12 * 3600             # compactions before it is time to clear; night watch ends by itself after this
 AGAIN, NEXT = 30 * 60, "/c"             # never clear the same terminal twice within this; what is typed after /clear
 RUN = f"python3 {shlex.quote(str(SELF))}"
@@ -118,7 +119,7 @@ def type_into(pane):  # waits for the turn to end, then types /clear and /c
     print("Cleared and resumed.")
 
 
-def cleared(info):  # hook: keep the last things the user said, in case no note was saved
+def cleared(info):  # hook: keep the last things the user said, in case no note was saved, and count the clear
     said = []
     with open(info["transcript_path"], encoding="utf-8", errors="replace") as lines:
         for line in lines:
@@ -136,6 +137,8 @@ def cleared(info):  # hook: keep the last things the user said, in case no note 
                 said.append(body[:150])
     if said:
         (DATA / "notes" / (terminal() + ".last")).write_text("\n".join("- " + s for s in said[-3:]), encoding="utf-8")
+    pane = os.environ.get("HC_TERMINAL_ID") or terminal()  # a failure here is only shown in the hook's output
+    subprocess.run([sys.executable, str(SAVED), "log", pane], input=json.dumps(info), capture_output=True, text=True)
 
 
 def status(raw):  # the status line: our red line first, then the one you had
@@ -182,6 +185,11 @@ def install(undo):
         (DATA / part).mkdir(parents=True, exist_ok=True)
     if not undo and Path(__file__).resolve() != SELF.resolve():
         shutil.copyfile(__file__, SELF)
+        source = Path(__file__).with_name(SAVED.name)
+        if before.setdefault("clear_saved", not SAVED.exists()):  # True: we put it there
+            shutil.copyfile(source, SAVED)
+        else:
+            print(f"{SAVED.name}: you already have one, left alone ({SAVED})")
     for file, folder in files.items():
         data, key = loaded[file], str(file)
         hooks = data.setdefault("hooks", {})
@@ -216,6 +224,10 @@ def install(undo):
                 folder.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
     if undo:
+        if before.get("clear_saved"):
+            SAVED.unlink(missing_ok=True)
+        if (HOME / "clear-saved").exists():
+            print(f"The savings record is kept in {HOME / 'clear-saved'}")
         shutil.rmtree(DATA)
     print("Restart open chats to see the change." if undo else "Done. Chats you open from now on use it.")
 
